@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand Colors */
+  --primary: #493747;
+  --secondary: #E8B4B8;
+
+  /* Light Theme */
+  --background: #F8F1EF;
+  --foreground: #302832;
+  --surface: #FFFFFF;
+  --muted: #857982;
+  --border: #E8DADC;
+
+  /* Button Gradient */
+  --gradient-start: #493747;
+  --gradient-middle: #76566E;
+  --gradient-end: #A87579;
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-cardo);
 }
 
+/* Dark Theme */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #211B22;
+    --foreground: #F8F1EF;
+    --surface: #302832;
+    --muted: #BBAAB5;
+    --border: #493747;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cardo), serif;
+}
+
+/* Primary Button */
+.btn-primary {
+  @apply bg-linear-to-r from-[#493747] via-[#76566E] to-[#A87579]
+  text-white font-semibold px-6 py-3 rounded-lg
+  transition-all duration-300 hover:opacity-90;
+}
+
+/* Secondary Button */
+.btn-secondary {
+  @apply bg-linear-to-r from-[#E8B4B8] via-[#F0CDD0] to-[#F8F1EF]
+  text-[#493747] font-semibold px-6 py-3 rounded-lg
+  transition-all duration-300 hover:opacity-90;
 }
