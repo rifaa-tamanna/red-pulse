@@ -1,63 +1,243 @@
+
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =================================
+   REDPULSE DEFAULT DARK THEME
+================================= */
 
 :root {
-  /* Brand Colors */
-  --primary: #493747;
-  --secondary: #E8B4B8;
+  color-scheme: dark;
 
-  /* Light Theme */
-  --background: #F8F1EF;
-  --foreground: #302832;
-  --surface: #FFFFFF;
-  --muted: #857982;
-  --border: #E8DADC;
+  /* Brand Colors */
+  --primary: #E8B4B8;
+  --primary-foreground: #302832;
+
+  --secondary: #493747;
+  --secondary-foreground: #F8F1EF;
+
+  /* Background & Text */
+  --background: #211B22;
+  --foreground: #F8F1EF;
+
+  /* Surface */
+  --surface: #302832;
+  --card: #302832;
+  --card-foreground: #F8F1EF;
+  --popover: #302832;
+  --popover-foreground: #F8F1EF;
+
+  /* Muted & Accent */
+  --muted: #493747;
+  --muted-foreground: #BBAAB5;
+  --accent: #493747;
+  --accent-foreground: #F8F1EF;
+
+  /* Status */
+  --destructive: #D96A75;
+
+  /* Border & Input */
+  --border: #493747;
+  --input: #493747;
+  --ring: #E8B4B8;
 
   /* Button Gradient */
   --gradient-start: #493747;
   --gradient-middle: #76566E;
   --gradient-end: #A87579;
+
+  --gradient-secondary-start: #E8B4B8;
+  --gradient-secondary-middle: #F0CDD0;
+  --gradient-secondary-end: #F8F1EF;
+
+  /* Charts */
+  --chart-1: #E8B4B8;
+  --chart-2: #A87579;
+  --chart-3: #BBAAB5;
+  --chart-4: #43866B;
+  --chart-5: #76566E;
+
+  /* Sidebar */
+  --sidebar: #302832;
+  --sidebar-foreground: #F8F1EF;
+  --sidebar-primary: #E8B4B8;
+  --sidebar-primary-foreground: #302832;
+  --sidebar-accent: #493747;
+  --sidebar-accent-foreground: #F8F1EF;
+  --sidebar-border: #493747;
+  --sidebar-ring: #E8B4B8;
+
+  --radius: 0.625rem;
 }
+
+/* =================================
+   TAILWIND THEME
+================================= */
 
 @theme inline {
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
   --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-surface: var(--surface);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
   --font-sans: var(--font-cardo);
+  --font-heading: var(--font-cardo);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Dark Theme */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #211B22;
-    --foreground: #F8F1EF;
-    --surface: #302832;
-    --muted: #BBAAB5;
-    --border: #493747;
+/* =================================
+   REDPULSE LIGHT THEME
+================================= */
+
+.light {
+  color-scheme: light;
+
+  /* Brand Colors */
+  --primary: #493747;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #E8B4B8;
+  --secondary-foreground: #493747;
+
+  /* Background & Text */
+  --background: #F8F1EF;
+  --foreground: #302832;
+
+  /* Surface */
+  --surface: #FFFFFF;
+  --card: #FFFFFF;
+  --card-foreground: #302832;
+  --popover: #FFFFFF;
+  --popover-foreground: #302832;
+
+  /* Muted & Accent */
+  --muted: #F0E8E8;
+  --muted-foreground: #857982;
+  --accent: #E8B4B8;
+  --accent-foreground: #493747;
+
+  /* Status */
+  --destructive: #B94D59;
+
+  /* Border & Input */
+  --border: #E8DADC;
+  --input: #E8DADC;
+  --ring: #76566E;
+
+  /* Charts */
+  --chart-1: #493747;
+  --chart-2: #A87579;
+  --chart-3: #E8B4B8;
+  --chart-4: #43866B;
+  --chart-5: #857982;
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #302832;
+  --sidebar-primary: #493747;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F8F1EF;
+  --sidebar-accent-foreground: #493747;
+  --sidebar-border: #E8DADC;
+  --sidebar-ring: #76566E;
+}
+
+/* =================================
+   BASE STYLES
+================================= */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-cardo), serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-cardo), serif;
-}
+/* =================================
+   PRIMARY BUTTON
+================================= */
 
-/* Primary Button */
 .btn-primary {
-  @apply bg-linear-to-r from-[#493747] via-[#76566E] to-[#A87579]
-  text-white font-semibold px-6 py-3 rounded-lg
-  transition-all duration-300 hover:opacity-90;
+  background: linear-gradient(
+    100deg,
+    #493747 0%,
+    #76566E 50%,
+    #A87579 100%
+  );
+
+  @apply text-white font-semibold px-6 py-3 rounded-lg
+    transition-all duration-300 hover:opacity-90;
 }
 
-/* Secondary Button */
+/* =================================
+   SECONDARY BUTTON
+================================= */
+
 .btn-secondary {
-  @apply bg-linear-to-r from-[#E8B4B8] via-[#F0CDD0] to-[#F8F1EF]
-  text-[#493747] font-semibold px-6 py-3 rounded-lg
-  transition-all duration-300 hover:opacity-90;
+  background: linear-gradient(
+    100deg,
+    #E8B4B8 0%,
+    #F0CDD0 50%,
+    #F8F1EF 100%
+  );
+
+  @apply text-[#493747] font-semibold px-6 py-3 rounded-lg
+    transition-all duration-300 hover:opacity-90;
 }

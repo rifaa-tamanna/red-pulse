@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { Cardo } from "next/font/google";
+import { Cardo, Geist } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const cardo = Cardo({
   variable: "--font-cardo",
@@ -18,7 +21,7 @@ export default function RootLayout({
   children,
 }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cardo.variable} h-full antialiased`}>
+    <html lang="en" className={cn("h-full", "antialiased", cardo.variable, "font-sans", geist.variable)}>
       <body className="min-h-full flex flex-col">
         {children}
       </body>
