@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Cardo, Geist } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import Navbar from "@/components/shared/Navbar";
+import ThemeProvider from "@/components/providers/ThemeProvider";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
-const cardo = Cardo({
-  variable: "--font-cardo",
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -17,13 +16,18 @@ export const metadata: Metadata = {
   description: "Donate blood, save lives. Find blood donors with RedPulse.",
 };
 
-export default function RootLayout({
-  children,
-}: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn("h-full", "antialiased", cardo.variable, "font-sans", geist.variable)}>
-      <body className="min-h-full flex flex-col">
-        {children}
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn("h-full", "antialiased", jakarta.variable, "font-sans")}
+    >
+      <body className="min-h-full flex flex-col font-sans">
+        <ThemeProvider>
+          <Navbar />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
