@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import Navbar from "@/components/shared/Navbar";
+import ConditionalNavbar from "@/components/shared/ConditionalNavbar";
 import ThemeProvider from "@/components/providers/ThemeProvider";
+import ToasterProvider from "@/components/providers/ToasterProvider";
 import BackToTop from "@/components/shared/BackToTop";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -26,8 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col font-sans">
         <ThemeProvider>
-          <Navbar />
+          <ConditionalNavbar />
           {children}
+          <ToasterProvider />
           <BackToTop />
         </ThemeProvider>
       </body>
