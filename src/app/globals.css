@@ -242,3 +242,22 @@
   @apply text-[#493747] font-semibold px-6 py-3 rounded-lg
     transition-all duration-300 hover:opacity-90;
 }
+
+
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Video Background */
+video {
+  object-fit: cover;
+}
+
+/* Text Selection */
+::selection {
+  background: #e8b4b8;
+  color: #211b22;
+}
+

@@ -1,7 +1,9 @@
+import HeroSection from "@/components/home/Hero";
+
 export default function Home() {
   return (
-    <div>
-      <h1>Hello RedPulse Project</h1>
-    </div>
+    <main>
+      <HeroSection />
+    </main>
   );
 }

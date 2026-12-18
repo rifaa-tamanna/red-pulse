@@ -32,135 +32,96 @@ export default function Navbar() {
     handleScroll();
     window.addEventListener("scroll", handleScroll);
 
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const isDark = !mounted || theme === "dark";
+  const isHome = pathname === "/";
+  const isTransparent = isHome && !scrolled;
+
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(isDark ? "light" : "dark");
   };
 
   const closeMenu = () => setMenuOpen(false);
 
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return !href.startsWith("/#") && pathname === href;
+  };
+
+  const headerStyle = isTransparent
+    ? isDark
+      ? "border-transparent bg-transparent text-white"
+      : "border-transparent bg-white/65 text-[#30232D] shadow-sm backdrop-blur-xl"
+    : "border-border bg-background/95 text-foreground shadow-lg shadow-black/5 backdrop-blur-xl";
+
+  const navTextStyle = isTransparent && isDark
+    ? "text-white/90 hover:text-[#F0B6C5]"
+    : "text-foreground hover:text-primary";
+
+  const iconButtonStyle = isTransparent && isDark
+    ? "border-white/20 bg-white/5 text-white hover:border-[#E8B4B8]/60 hover:bg-[#E8B4B8]/10 hover:text-[#F0B6C5]"
+    : "border-border bg-background/70 text-foreground hover:border-primary hover:bg-accent hover:text-primary";
+
+  const loginStyle = isTransparent && isDark
+    ? "text-white hover:text-[#F0B6C5]"
+    : "text-foreground hover:text-primary";
+
   return (
     <header
-      className={`fixed top-0 left-0 z-50 w-full border-b transition-all duration-300 ${
-        scrolled
-          ? "bg-background/95 backdrop-blur-xl border-border shadow-lg"
-          : "bg-background/80 backdrop-blur-md border-transparent"
-      }`}
+      className={`fixed left-0 top-0 z-50 w-full border-b transition-all duration-300 ${headerStyle}`}
     >
-      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
+      <nav className="mx-auto flex h-[76px] max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
         {/* Logo */}
         <Link
           href="/"
           onClick={closeMenu}
-          className="group/logo flex h-20 shrink-0 items-center gap-2.5"
+          className="group/logo flex shrink-0 items-center gap-3"
         >
-          {/* Logo Icon */}
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition-colors duration-300 group-hover/logo:bg-primary/20">
-            <span className="absolute inset-0 rounded-lg bg-primary/10 opacity-0 blur-md transition-opacity duration-300 group-hover/logo:opacity-100" />
-
-            <Droplet
-              size={20}
-              strokeWidth={2.5}
-              className="relative text-primary transition-transform duration-300 group-hover/logo:rotate-[-8deg] group-hover/logo:scale-105"
-            />
-
-            <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full border-2 border-background bg-primary transition-transform duration-300 group-hover/logo:scale-110" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary transition-all duration-300 group-hover/logo:bg-primary/20">
+            <Droplet size={22} strokeWidth={2.3} />
           </span>
 
-          {/* Logo Text */}
           <span className="flex flex-col">
-            <span className="text-[19px] font-extrabold leading-none tracking-tight text-foreground transition-colors duration-300 group-hover/logo:text-primary">
-              Red
-              <span className="text-primary transition-colors duration-300 group-hover/logo:text-foreground">
-                Pulse
-              </span>
-              <span className="text-primary">.</span>
+            <span className="text-[21px] font-extrabold leading-none tracking-tight text-foreground transition-colors group-hover/logo:text-primary">
+              Red<span className="text-primary">Pulse</span>.
             </span>
-
-            <span className="mt-1 text-[7px] font-semibold uppercase tracking-[2.5px] text-muted-foreground">
+            <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[2.6px] text-muted-foreground">
               Donate. Save. Repeat.
             </span>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 lg:flex">
-          {navLinks.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : !link.href.startsWith("/#") && pathname === link.href;
+        <div className="hidden items-center gap-7 lg:flex xl:gap-10">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              className={`group relative py-2 text-[15px] font-medium transition-colors duration-200 ${
+                isActive(link.href)
+                  ? "text-primary"
+                  : navTextStyle
+              }`}
+            >
+              {link.name}
 
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`group relative py-2 text-[15px] font-medium transition-colors duration-200 ${
-                  isActive
-                    ? "text-primary"
-                    : "text-foreground hover:text-primary"
+              <span
+                className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
+                  isActive(link.href) ? "w-full" : "w-0 group-hover:w-full"
                 }`}
-              >
-                {link.name}
-
-                <span
-                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
-                    isActive ? "w-full" : "w-0 group-hover:w-full"
-                  }`}
-                />
-              </Link>
-            );
-          })}
+              />
+            </Link>
+          ))}
         </div>
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 lg:flex">
-          {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-all duration-200 hover:border-primary hover:bg-accent hover:text-accent-foreground hover:rotate-12"
-          >
-            {mounted ? (
-              theme === "dark" ? (
-                <Sun size={18} />
-              ) : (
-                <Moon size={18} />
-              )
-            ) : (
-              <Sun size={18} />
-            )}
-          </button>
-
-          {/* Login */}
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:text-primary"
-          >
-            <LogIn size={17} />
-            Login
-          </Link>
-
-          {/* Join as Donor */}
-          <Link
-            href="/register"
-            className="rounded-full bg-[linear-gradient(100deg,#493747_0%,#76566E_50%,#A87579_100%)] px-5 py-3 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/20"
-          >
-            Join as a Donor
-          </Link>
-        </div>
-
-        {/* Mobile Actions */}
-        <div className="flex items-center gap-2 lg:hidden">
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-all duration-200 hover:border-primary hover:text-primary hover:rotate-12"
+            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 hover:rotate-12 ${iconButtonStyle}`}
           >
             {mounted && theme === "light" ? (
               <Moon size={19} />
@@ -169,12 +130,41 @@ export default function Navbar() {
             )}
           </button>
 
-          {/* Hamburger */}
+          <Link
+            href="/login"
+            className={`flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${loginStyle}`}
+          >
+            <LogIn size={18} />
+            Login
+          </Link>
+
+          <Link
+            href="/register"
+            className="rounded-full bg-gradient-to-r from-[#B87586] to-[#E8A8B8] px-6 py-3 text-sm font-semibold text-[#291923] shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+          >
+            Join as a Donor
+          </Link>
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ${iconButtonStyle}`}
+          >
+            {mounted && theme === "light" ? (
+              <Moon size={19} />
+            ) : (
+              <Sun size={19} />
+            )}
+          </button>
+
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-all duration-200 hover:border-primary hover:text-primary"
+            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ${iconButtonStyle}`}
           >
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -183,41 +173,31 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
-        className={`overflow-hidden border-t border-border bg-background transition-all duration-300 lg:hidden ${
-          menuOpen
-            ? "max-h-[500px] opacity-100"
-            : "max-h-0 border-transparent opacity-0"
+        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${
+          menuOpen ? "max-h-[550px] opacity-100" : "max-h-0 border-transparent opacity-0"
         }`}
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5">
-          {navLinks.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : !link.href.startsWith("/#") && pathname === link.href;
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              onClick={closeMenu}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                isActive(link.href)
+                  ? "bg-accent text-accent-foreground"
+                  : "text-foreground hover:bg-accent hover:text-accent-foreground"
+              }`}
+            >
+              {link.name}
+            </Link>
+          ))}
 
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={closeMenu}
-                className={`flex items-center justify-between rounded-lg px-4 py-3 text-base font-medium transition-all duration-200 hover:translate-x-1 ${
-                  isActive
-                    ? "bg-accent text-accent-foreground"
-                    : "text-foreground hover:bg-accent hover:text-accent-foreground"
-                }`}
-              >
-                {link.name}
-              </Link>
-            );
-          })}
-
-          {/* Mobile Auth Buttons */}
           <div className="grid grid-cols-2 gap-3 pt-3">
             <Link
               href="/login"
               onClick={closeMenu}
-              className="flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold text-foreground transition-all duration-300 hover:border-primary hover:text-primary"
+              className="flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               <LogIn size={16} />
               Login
@@ -226,7 +206,7 @@ export default function Navbar() {
             <Link
               href="/register"
               onClick={closeMenu}
-              className="flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(100deg,#493747_0%,#76566E_50%,#A87579_100%)] px-4 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5"
+              className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B87586] to-[#E8A8B8] px-4 py-3 text-sm font-semibold text-[#291923]"
             >
               <Droplet size={16} />
               Join Donor
@@ -237,3 +217,5 @@ export default function Navbar() {
     </header>
   );
 }
+
+
