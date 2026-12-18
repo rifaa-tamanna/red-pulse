@@ -56,17 +56,30 @@ export default function Navbar() {
       : "border-transparent bg-white/65 text-[#30232D] shadow-sm backdrop-blur-xl"
     : "border-border bg-background/95 text-foreground shadow-lg shadow-black/5 backdrop-blur-xl";
 
-  const navTextStyle = isTransparent && isDark
-    ? "text-white/90 hover:text-[#F0B6C5]"
-    : "text-foreground hover:text-primary";
+  const navTextStyle =
+    isTransparent && isDark
+      ? "text-white/90 hover:text-[#F0B6C5]"
+      : "text-foreground hover:text-primary";
 
-  const iconButtonStyle = isTransparent && isDark
-    ? "border-white/20 bg-white/5 text-white hover:border-[#E8B4B8]/60 hover:bg-[#E8B4B8]/10 hover:text-[#F0B6C5]"
-    : "border-border bg-background/70 text-foreground hover:border-primary hover:bg-accent hover:text-primary";
+  const iconButtonStyle =
+    isTransparent && isDark
+      ? "border-white/20 bg-white/5 text-white hover:border-[#E8B4B8]/60 hover:bg-[#E8B4B8]/10 hover:text-[#F0B6C5]"
+      : "border-border bg-background/70 text-foreground hover:border-primary hover:bg-accent hover:text-primary";
 
-  const loginStyle = isTransparent && isDark
-    ? "text-white hover:text-[#F0B6C5]"
-    : "text-foreground hover:text-primary";
+  const loginStyle =
+    isTransparent && isDark
+      ? "text-white hover:text-[#F0B6C5]"
+      : isDark
+        ? "text-foreground hover:text-primary"
+        : "text-[#493747] hover:bg-[#FCE8E8] hover:text-[#991B1B]";
+
+  const joinButtonStyle = isDark
+    ? "bg-gradient-to-r from-[#B87586] to-[#E8A8B8] text-[#291923]"
+    : "bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#B91C1C] text-white";
+
+  const logoIconStyle = isDark
+    ? "border border-primary/25 bg-primary/10 text-primary transition-all duration-300 group-hover/logo:bg-primary/20"
+    : "border border-[#991B1B]/20 bg-[#991B1B]/10 text-[#991B1B] transition-all duration-300 group-hover/logo:border-[#991B1B]/30 group-hover/logo:bg-[#FCE8E8] group-hover/logo:text-[#7F1D1D]";
 
   return (
     <header
@@ -79,7 +92,9 @@ export default function Navbar() {
           onClick={closeMenu}
           className="group/logo flex shrink-0 items-center gap-3"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary transition-all duration-300 group-hover/logo:bg-primary/20">
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full ${logoIconStyle}`}
+          >
             <Droplet size={22} strokeWidth={2.3} />
           </span>
 
@@ -87,6 +102,7 @@ export default function Navbar() {
             <span className="text-[21px] font-extrabold leading-none tracking-tight text-foreground transition-colors group-hover/logo:text-primary">
               Red<span className="text-primary">Pulse</span>.
             </span>
+
             <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[2.6px] text-muted-foreground">
               Donate. Save. Repeat.
             </span>
@@ -132,7 +148,7 @@ export default function Navbar() {
 
           <Link
             href="/login"
-            className={`flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${loginStyle}`}
+            className={`flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-all duration-300 ${loginStyle}`}
           >
             <LogIn size={18} />
             Login
@@ -140,7 +156,7 @@ export default function Navbar() {
 
           <Link
             href="/register"
-            className="rounded-full bg-gradient-to-r from-[#B87586] to-[#E8A8B8] px-6 py-3 text-sm font-semibold text-[#291923] shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+            className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${joinButtonStyle}`}
           >
             Join as a Donor
           </Link>
@@ -174,7 +190,9 @@ export default function Navbar() {
       {/* Mobile Menu */}
       <div
         className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${
-          menuOpen ? "max-h-[550px] opacity-100" : "max-h-0 border-transparent opacity-0"
+          menuOpen
+            ? "max-h-[550px] opacity-100"
+            : "max-h-0 border-transparent opacity-0"
         }`}
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5">
@@ -197,7 +215,11 @@ export default function Navbar() {
             <Link
               href="/login"
               onClick={closeMenu}
-              className="flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              className={`flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
+                isDark
+                  ? "text-foreground hover:border-primary hover:text-primary"
+                  : "text-[#493747] hover:border-[#991B1B]/30 hover:bg-[#FCE8E8] hover:text-[#991B1B]"
+              }`}
             >
               <LogIn size={16} />
               Login
@@ -206,7 +228,7 @@ export default function Navbar() {
             <Link
               href="/register"
               onClick={closeMenu}
-              className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B87586] to-[#E8A8B8] px-4 py-3 text-sm font-semibold text-[#291923]"
+              className={`flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold ${joinButtonStyle}`}
             >
               <Droplet size={16} />
               Join Donor
@@ -217,5 +239,3 @@ export default function Navbar() {
     </header>
   );
 }
-
-
