@@ -13,6 +13,10 @@ import {
   Phone,
   ShieldCheck,
   User,
+  ImagePlus,
+  Upload,
+  X,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -51,6 +55,10 @@ export default function RegisterPage() {
   const [upazila, setUpazila] = useState("");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
 
+  // Avatar states
+  const [avatar, setAvatar] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,6 +66,38 @@ export default function RegisterPage() {
 
   const clearError = (key: string) =>
     setErrors((prev) => ({ ...prev, [key]: "" }));
+
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Please select a JPG, PNG or WEBP image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size must be less than 5MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatar(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  }
+
+  function removeAvatar() {
+    setAvatar(null);
+    setAvatarPreview("");
+
+    const input = document.getElementById(
+      "register-avatar",
+    ) as HTMLInputElement | null;
+
+    if (input) input.value = "";
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,13 +122,36 @@ export default function RegisterPage() {
       toast.error("Please fix the highlighted fields.", {
         icon: <CircleX size={18} className="text-destructive" />,
       });
+      return;
+    }
 
+    if (!avatar) {
+      toast.error("Please upload your profile picture.");
       return;
     }
 
     setSubmitting(true);
 
     try {
+      // Upload avatar to ImageBB
+      const formData = new FormData();
+      formData.append("image", avatar);
+
+      const uploadResponse = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const uploadResult = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadResult.success) {
+        toast.error(uploadResult.message || "Image upload failed.");
+        return;
+      }
+
+      const imageUrl = uploadResult.imageUrl;
+
+      // Registration payload
       const payload = {
         name: fullName.trim(),
         email: email.trim().toLowerCase(),
@@ -97,12 +160,14 @@ export default function RegisterPage() {
         bloodGroup,
         district,
         upazila,
+        image: imageUrl,
       };
 
       const { password: _, ...safePayload } = payload;
 
       console.log("Register Payload:", safePayload);
 
+      // Better Auth registration
       const { data, error } = await authClient.signUp.email(payload);
 
       if (error) {
@@ -111,7 +176,6 @@ export default function RegisterPage() {
         toast.error(authErrorMessage(error), {
           icon: <CircleX size={18} className="text-destructive" />,
         });
-
         return;
       }
 
@@ -415,6 +479,110 @@ export default function RegisterPage() {
               )}
             </FormField>
           </div>
+
+          {/* Avatar Upload - After Location */}
+          <FormField id="register-avatar" label="Profile picture" required>
+            {() => (
+              <div
+                className={cn(
+                  "relative overflow-hidden rounded-2xl border-2 border-dashed p-5 transition-all duration-300",
+                  isDark
+                    ? "border-[#E8B4B8]/40 bg-[#493747]/20 hover:border-[#E8B4B8] hover:bg-[#493747]/35"
+                    : "border-[#A87579]/40 bg-[#F8F1EF] hover:border-[#A87579] hover:bg-[#F0B6C5]/15",
+                )}
+              >
+                <input
+                  id="register-avatar"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleAvatarChange}
+                  className="sr-only"
+                />
+
+                {avatarPreview ? (
+                  <div className="flex flex-col items-center gap-4 sm:flex-row">
+                    <div className="relative size-24 shrink-0">
+                      <img
+                        src={avatarPreview}
+                        alt="Profile preview"
+                        className="size-24 rounded-2xl border-2 border-[#E8B4B8] object-cover shadow-md"
+                      />
+
+                      <span className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-[#493747] text-white">
+                        <Camera size={14} />
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                      <p className="font-bold text-foreground">
+                        Image selected successfully
+                      </p>
+
+                      <p className="mt-1 truncate text-xs text-muted-foreground">
+                        {avatar?.name}
+                      </p>
+
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {avatar ? (avatar.size / 1024).toFixed(1) + " KB" : ""}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                        <label
+                          htmlFor="register-avatar"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#493747] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#76566E]"
+                        >
+                          <Upload size={13} />
+                          Change photo
+                        </label>
+
+                        <button
+                          type="button"
+                          onClick={removeAvatar}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/30 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/10"
+                        >
+                          <X size={13} />
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="register-avatar"
+                    className="flex cursor-pointer flex-col items-center text-center"
+                  >
+                    <div
+                      className={cn(
+                        "mb-3 flex size-14 items-center justify-center rounded-2xl shadow-sm",
+                        isDark
+                          ? "bg-[#E8B4B8]/15 text-[#E8B4B8]"
+                          : "bg-[#493747] text-[#F0B6C5]",
+                      )}
+                    >
+                      <ImagePlus size={27} />
+                    </div>
+
+                    <p className="text-sm font-bold text-foreground">
+                      Upload your profile picture
+                    </p>
+
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Click here to browse and select your photo
+                    </p>
+
+                    <span className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D58A9B] to-[#F0B6C5] px-5 py-2.5 text-sm font-bold text-[#493747] shadow-md transition hover:brightness-105">
+                      <Upload size={16} />
+                      Choose Image
+                    </span>
+
+                    <p className="mt-3 text-[11px] text-muted-foreground">
+                      JPG, PNG or WEBP · Maximum file size 5MB
+                    </p>
+                  </label>
+                )}
+              </div>
+            )}
+          </FormField>
 
           {/* Terms */}
           <div className="space-y-2">
