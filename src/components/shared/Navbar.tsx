@@ -2,9 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Menu, X, Sun, Moon, LogIn, Droplet } from "lucide-react";
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  LogIn,
+  LogOut,
+  Droplet,
+  UserRound,
+} from "lucide-react";
+
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -16,11 +27,15 @@ const navLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, setTheme } = useTheme();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
     setMounted(true);
@@ -39,11 +54,36 @@ export default function Navbar() {
   const isHome = pathname === "/";
   const isTransparent = isHome && !scrolled;
 
+  const isLoggedIn = !!session?.user;
+  const userName = session?.user?.name || "Donor";
+  const userImage = session?.user?.image;
+
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");
   };
 
   const closeMenu = () => setMenuOpen(false);
+
+  const handleLogout = async () => {
+    try {
+      setLoggingOut(true);
+
+      const result = await authClient.signOut();
+
+      if (result.error) {
+        console.error("Logout failed:", result.error);
+        return;
+      }
+
+      setMenuOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -77,9 +117,42 @@ export default function Navbar() {
     ? "bg-gradient-to-r from-[#B87586] to-[#E8A8B8] text-[#291923]"
     : "bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#B91C1C] text-white";
 
+  const logoutButtonStyle = isDark
+    ? "bg-gradient-to-r from-[#493747] via-[#76566E] to-[#A87579] text-white shadow-lg shadow-[#493747]/25 hover:shadow-[#A87579]/30"
+    : "bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#B91C1C] text-white shadow-lg shadow-red-900/20 hover:shadow-red-900/35";
+
   const logoIconStyle = isDark
     ? "border border-primary/25 bg-primary/10 text-primary transition-all duration-300 group-hover/logo:bg-primary/20"
     : "border border-[#991B1B]/20 bg-[#991B1B]/10 text-[#991B1B] transition-all duration-300 group-hover/logo:border-[#991B1B]/30 group-hover/logo:bg-[#FCE8E8] group-hover/logo:text-[#7F1D1D]";
+
+  // Faster theme toggle animation
+  const toggleButtonStyle =
+    "transition-transform duration-150 ease-out hover:rotate-12 active:scale-95";
+
+  const profileAvatar = (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#E8B4B8] bg-[#493747] text-white">
+      {userImage ? (
+        <img
+          src={userImage}
+          alt={userName}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <UserRound size={20} />
+      )}
+    </div>
+  );
+
+  const logoutButton = (
+    <button
+      onClick={handleLogout}
+      disabled={loggingOut}
+      className={`flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 ${logoutButtonStyle}`}
+    >
+      <LogOut size={17} />
+      {loggingOut ? "Logging out..." : "Logout"}
+    </button>
+  );
 
   return (
     <header
@@ -116,9 +189,7 @@ export default function Navbar() {
               key={link.name}
               href={link.href}
               className={`group relative py-2 text-[15px] font-medium transition-colors duration-200 ${
-                isActive(link.href)
-                  ? "text-primary"
-                  : navTextStyle
+                isActive(link.href) ? "text-primary" : navTextStyle
               }`}
             >
               {link.name}
@@ -137,7 +208,7 @@ export default function Navbar() {
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 hover:rotate-12 ${iconButtonStyle}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full border ${iconButtonStyle} ${toggleButtonStyle}`}
           >
             {mounted && theme === "light" ? (
               <Moon size={19} />
@@ -146,20 +217,42 @@ export default function Navbar() {
             )}
           </button>
 
-          <Link
-            href="/login"
-            className={`flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-all duration-300 ${loginStyle}`}
-          >
-            <LogIn size={18} />
-            Login
-          </Link>
+          {!isPending &&
+            (isLoggedIn ? (
+              <>
+                <div className="flex items-center gap-3">
+                  {profileAvatar}
 
-          <Link
-            href="/register"
-            className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${joinButtonStyle}`}
-          >
-            Join as a Donor
-          </Link>
+                  <div className="flex flex-col">
+                    <span className="text-[11px] text-muted-foreground">
+                      Welcome,
+                    </span>
+                    <span className="max-w-[130px] truncate text-sm font-bold text-foreground">
+                      {userName}
+                    </span>
+                  </div>
+                </div>
+
+                {logoutButton}
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={`flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-all duration-300 ${loginStyle}`}
+                >
+                  <LogIn size={18} />
+                  Login
+                </Link>
+
+                <Link
+                  href="/register"
+                  className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${joinButtonStyle}`}
+                >
+                  Join as a Donor
+                </Link>
+              </>
+            ))}
         </div>
 
         {/* Mobile Actions */}
@@ -167,7 +260,7 @@ export default function Navbar() {
           <button
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ${iconButtonStyle}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border ${iconButtonStyle} ${toggleButtonStyle}`}
           >
             {mounted && theme === "light" ? (
               <Moon size={19} />
@@ -191,11 +284,24 @@ export default function Navbar() {
       <div
         className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${
           menuOpen
-            ? "max-h-[550px] opacity-100"
+            ? "max-h-[600px] opacity-100"
             : "max-h-0 border-transparent opacity-0"
         }`}
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5">
+          {!isPending && isLoggedIn && (
+            <div className="mb-3 flex items-center gap-3 rounded-xl border border-border bg-accent/40 p-3">
+              {profileAvatar}
+
+              <div className="min-w-0">
+                <span className="text-xs text-muted-foreground">Welcome,</span>
+                <p className="truncate text-sm font-bold text-foreground">
+                  {userName}
+                </p>
+              </div>
+            </div>
+          )}
+
           {navLinks.map((link) => (
             <Link
               key={link.name}
@@ -211,29 +317,48 @@ export default function Navbar() {
             </Link>
           ))}
 
-          <div className="grid grid-cols-2 gap-3 pt-3">
-            <Link
-              href="/login"
-              onClick={closeMenu}
-              className={`flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
-                isDark
-                  ? "text-foreground hover:border-primary hover:text-primary"
-                  : "text-[#493747] hover:border-[#991B1B]/30 hover:bg-[#FCE8E8] hover:text-[#991B1B]"
+          {!isPending && (
+            <div
+              className={`grid gap-3 pt-3 ${
+                isLoggedIn ? "grid-cols-1" : "grid-cols-2"
               }`}
             >
-              <LogIn size={16} />
-              Login
-            </Link>
+              {isLoggedIn ? (
+                <button
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className={`flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 ${logoutButtonStyle}`}
+                >
+                  <LogOut size={17} />
+                  {loggingOut ? "Logging out..." : "Logout"}
+                </button>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={closeMenu}
+                    className={`flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
+                      isDark
+                        ? "text-foreground hover:border-primary hover:text-primary"
+                        : "text-[#493747] hover:border-[#991B1B]/30 hover:bg-[#FCE8E8] hover:text-[#991B1B]"
+                    }`}
+                  >
+                    <LogIn size={16} />
+                    Login
+                  </Link>
 
-            <Link
-              href="/register"
-              onClick={closeMenu}
-              className={`flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold ${joinButtonStyle}`}
-            >
-              <Droplet size={16} />
-              Join Donor
-            </Link>
-          </div>
+                  <Link
+                    href="/register"
+                    onClick={closeMenu}
+                    className={`flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold ${joinButtonStyle}`}
+                  >
+                    <Droplet size={16} />
+                    Join Donor
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </header>
