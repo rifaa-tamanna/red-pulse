@@ -24,16 +24,6 @@ export function ctaButtonClass(isDark: boolean): string {
   );
 }
 
-/** Card surface shared by both auth forms (matches the Hero search card). */
-// export function authCardClass(isDark: boolean): string {
-//   return cn(
-//     "relative rounded-[28px] border p-6 shadow-2xl backdrop-blur-2xl transition-colors duration-500 sm:p-8",
-//     isDark
-//       ? "border-white/15 bg-[#30232D]/85 shadow-black/20"
-//       : "border-white/70 bg-white/90 shadow-[#493747]/10",
-//   );
-// }
-
 
 export function authCardClass(_isDark: boolean): string {
   return "relative w-full";

@@ -2,24 +2,21 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-/**
- * MongoDB connection.
- * Uses MONGODB_URI when set (see .env), otherwise falls back to a
- * local development database.
- */
 const mongoUri =
   process.env.MONGODB_URI ||
   process.env.DATABASE_URL ||
   "mongodb://localhost:27017";
 
-const client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });
+const client = new MongoClient(mongoUri, {
+  serverSelectionTimeoutMS: 5000,
+});
+
 const db = client.db(process.env.MONGODB_DB_NAME || "red-pulse");
 
-/**
- * Builds a synchronous Standard Schema validator used by the
- * additional user fields below (runs server-side on every sign-up).
- */
-const matches = (isValid: (value: string) => boolean, message: string) => ({
+const matches = (
+  isValid: (value: string) => boolean,
+  message: string,
+) => ({
   "~standard": {
     version: 1 as const,
     vendor: "redpulse",
@@ -30,32 +27,33 @@ const matches = (isValid: (value: string) => boolean, message: string) => ({
   },
 });
 
-const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-
-/**
- * Roles a user may assign to themselves during public sign-up.
- * Admin is deliberately NOT included — admin accounts are created and
- * assigned securely by the RedPulse team only. The validator below
- * rejects any other value, even if sent directly to the API.
- */
-const PUBLIC_ROLES = ["donor", "volunteer"];
+const BLOOD_GROUPS = [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
+];
 
 export const auth = betterAuth({
+  // Email and Password Authentication
   emailAndPassword: {
     enabled: true,
   },
+
+  // Google Authentication
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+
+  // User Additional Fields
   user: {
-    /**
-     * Profile data collected by the RedPulse register form.
-     * Fields are optional (with defaults) so social (Google) sign-ups
-     * remain valid, while the register form requires them client-side.
-     */
     additionalFields: {
       phone: {
         type: "string",
@@ -68,6 +66,7 @@ export const auth = betterAuth({
           ),
         },
       },
+
       bloodGroup: {
         type: "string",
         required: false,
@@ -79,29 +78,40 @@ export const auth = betterAuth({
           ),
         },
       },
+
       district: {
         type: "string",
         required: false,
         defaultValue: "",
       },
+
       upazila: {
         type: "string",
         required: false,
         defaultValue: "",
       },
+
+      // Default role: donor
+      // Admin and volunteer roles are assigned manually.
       role: {
         type: "string",
         required: false,
         defaultValue: "donor",
-        validator: {
-          input: matches(
-            (value) => PUBLIC_ROLES.includes(value),
-            "Admin accounts can only be created by the RedPulse team",
-          ),
-        },
+        input: false,
+      },
+
+      // Default user status: active
+      // Only admin can change the status.
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: "active",
+        input: false,
       },
     },
   },
+
+  // MongoDB Database
   database: mongodbAdapter(db, {
     client,
   }),

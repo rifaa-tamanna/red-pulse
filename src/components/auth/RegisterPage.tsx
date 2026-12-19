@@ -7,8 +7,6 @@ import {
   ArrowRight,
   CircleCheck,
   CircleX,
-  Droplet,
-  HandHeart,
   LoaderCircle,
   Lock,
   Mail,
@@ -34,39 +32,10 @@ import {
   authErrorMessage,
   validateRegister,
   type FieldErrors,
-  type PublicRole,
 } from "@/lib/auth-validation";
 import { districts, getUpazilas } from "@/lib/bd-locations";
 import { useIsDark } from "@/hooks/useIsDark";
 import { cn } from "cn";
-
-const roleOptions: {
-  value: PublicRole | "admin";
-  label: string;
-  description: string;
-  icon: typeof Droplet;
-  disabled?: boolean;
-}[] = [
-  {
-    value: "donor",
-    label: "Donor",
-    description: "Donate blood and respond to nearby requests",
-    icon: Droplet,
-  },
-  {
-    value: "volunteer",
-    label: "Volunteer",
-    description: "Organize camps and support campaigns",
-    icon: HandHeart,
-  },
-  {
-    value: "admin",
-    label: "Admin",
-    description: "Assigned securely by the RedPulse team",
-    icon: Lock,
-    disabled: true,
-  },
-];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -80,7 +49,6 @@ export default function RegisterPage() {
   const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
-  const [role, setRole] = useState<PublicRole | "admin">("donor");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -103,23 +71,24 @@ export default function RegisterPage() {
       bloodGroup,
       district,
       upazila,
-      role,
+      role: "donor",
       agreeToTerms,
     };
 
     const validation = validateRegister(values);
     setErrors(validation);
+
     if (Object.keys(validation).length > 0) {
       toast.error("Please fix the highlighted fields.", {
         icon: <CircleX size={18} className="text-destructive" />,
       });
+
       return;
     }
 
     setSubmitting(true);
+
     try {
-      // Extra profile fields are defined in `user.additionalFields` (src/lib/auth.ts)
-      // and validated server-side; they are passed through here.
       const payload = {
         name: fullName.trim(),
         email: email.trim().toLowerCase(),
@@ -128,17 +97,25 @@ export default function RegisterPage() {
         bloodGroup,
         district,
         upazila,
-        role: role === "admin" ? "donor" : role,
       };
 
-      const { error } = await authClient.signUp.email(payload);
+      const { password: _, ...safePayload } = payload;
+
+      console.log("Register Payload:", safePayload);
+
+      const { data, error } = await authClient.signUp.email(payload);
 
       if (error) {
+        console.error("Better Auth Registration Error:", error);
+
         toast.error(authErrorMessage(error), {
           icon: <CircleX size={18} className="text-destructive" />,
         });
+
         return;
       }
+
+      console.log("Registration Successful:", data);
 
       toast.success("Account created! Welcome to RedPulse.", {
         icon: <CircleCheck size={18} className="text-primary" />,
@@ -146,7 +123,9 @@ export default function RegisterPage() {
 
       router.push("/");
       router.refresh();
-    } catch {
+    } catch (error) {
+      console.error("Registration Failed:", error);
+
       toast.error("Something went wrong. Please try again.", {
         icon: <CircleX size={18} className="text-destructive" />,
       });
@@ -161,7 +140,7 @@ export default function RegisterPage() {
       badge="Join the Movement"
       title="Donate Blood,"
       titleHighlight="Save Lives."
-      description="Create your account to become a donor or volunteer, and be the reason someone gets a second chance."
+      description="Create your account to become a donor and be the reason someone gets a second chance."
     >
       <div className={authCardClass(isDark)}>
         {/* Header */}
@@ -169,6 +148,7 @@ export default function RegisterPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-[28px]">
             Create your account
           </h1>
+
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             It takes less than a minute — then you can start saving lives.
           </p>
@@ -189,6 +169,7 @@ export default function RegisterPage() {
                   aria-hidden="true"
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
+
                 <Input
                   id="register-name"
                   type="text"
@@ -222,6 +203,7 @@ export default function RegisterPage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
+
                   <Input
                     id="register-email"
                     type="email"
@@ -234,10 +216,7 @@ export default function RegisterPage() {
                       setEmail(e.target.value);
                       clearError("email");
                     }}
-                    className={cn(
-                      fieldClass(isDark, !!errors.email),
-                      "pl-11",
-                    )}
+                    className={cn(fieldClass(isDark, !!errors.email), "pl-11")}
                     {...aria}
                   />
                 </div>
@@ -257,6 +236,7 @@ export default function RegisterPage() {
                     aria-hidden="true"
                     className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
                   />
+
                   <Input
                     id="register-phone"
                     type="tel"
@@ -269,10 +249,7 @@ export default function RegisterPage() {
                       setPhone(e.target.value);
                       clearError("phone");
                     }}
-                    className={cn(
-                      fieldClass(isDark, !!errors.phone),
-                      "pl-11",
-                    )}
+                    className={cn(fieldClass(isDark, !!errors.phone), "pl-11")}
                     {...aria}
                   />
                 </div>
@@ -376,6 +353,7 @@ export default function RegisterPage() {
                         }}
                         className="sr-only"
                       />
+
                       {group}
                     </label>
                   );
@@ -438,81 +416,6 @@ export default function RegisterPage() {
             </FormField>
           </div>
 
-          {/* Role */}
-          <FormField
-            id="register-role"
-            label="I want to join as"
-            error={errors.role}
-            hint="Admin accounts are created and assigned securely by the RedPulse team."
-            required
-          >
-            {(aria) => (
-              <fieldset
-                aria-describedby={aria["aria-describedby"]}
-                aria-invalid={aria["aria-invalid"]}
-                className="grid gap-3 sm:grid-cols-3"
-              >
-                <legend className="sr-only">Role</legend>
-
-                {roleOptions.map((option) => {
-                  const selected = role === option.value;
-                  const Icon = option.icon;
-
-                  return (
-                    <label
-                      key={option.value}
-                      className={cn(
-                        "relative cursor-pointer rounded-xl border p-3.5 transition-all duration-200",
-                        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
-                        option.disabled &&
-                          "cursor-not-allowed opacity-60",
-                        selected
-                          ? isDark
-                            ? "border-[#E8B4B8]/60 bg-[#E8B4B8]/10"
-                            : "border-[#991B1B]/60 bg-[#FCE8E8]"
-                          : isDark
-                            ? "border-white/10 bg-[#211820]/60 hover:border-white/25"
-                            : "border-[#991B1B]/15 bg-white hover:border-[#991B1B]/35 hover:bg-[#FCE8E8]/60",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="role"
-                        value={option.value}
-                        checked={selected}
-                        disabled={option.disabled}
-                        onChange={() => {
-                          setRole(option.value as PublicRole);
-                          clearError("role");
-                        }}
-                        className="sr-only"
-                      />
-
-                      <span className="flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Icon
-                          size={16}
-                          aria-hidden="true"
-                          className={cn(
-                            selected
-                              ? isDark
-                                ? "text-primary"
-                                : "text-[#991B1B]"
-                              : "text-muted-foreground",
-                          )}
-                        />
-                        {option.label}
-                      </span>
-
-                      <span className="mt-1.5 block text-xs leading-snug text-muted-foreground">
-                        {option.description}
-                      </span>
-                    </label>
-                  );
-                })}
-              </fieldset>
-            )}
-          </FormField>
-
           {/* Terms */}
           <div className="space-y-2">
             <label
@@ -541,7 +444,7 @@ export default function RegisterPage() {
               <span className="text-xs leading-relaxed text-muted-foreground">
                 I agree to the{" "}
                 <span className="font-semibold text-foreground">
-                  Terms &amp; Conditions
+                  Terms & Conditions
                 </span>{" "}
                 and{" "}
                 <span className="font-semibold text-foreground">
