@@ -6,6 +6,8 @@ import ConditionalNavbar from "@/components/shared/ConditionalNavbar";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import ToasterProvider from "@/components/providers/ToasterProvider";
 import BackToTop from "@/components/shared/BackToTop";
+import Providers from "./providers";
+import Footer from "@/components/shared/Footer";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -26,12 +28,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full", "antialiased", jakarta.variable, "font-sans")}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <ThemeProvider>
-          <ConditionalNavbar />
-          {children}
-          <ToasterProvider />
-          <BackToTop />
-        </ThemeProvider>
+        <Providers>
+          <ThemeProvider>
+            <ConditionalNavbar />
+            {children}
+            <ToasterProvider />
+            <BackToTop />
+            <Footer />
+          </ThemeProvider>
+        </Providers>
       </body>
     </html>
   );
