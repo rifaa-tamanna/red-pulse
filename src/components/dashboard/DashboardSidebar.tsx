@@ -1,96 +1,240 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import useRole from "@/hooks/useRole";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  UserRound,
+  Users,
+  Droplet,
+  PlusCircle,
+  ClipboardList,
+  Wallet,
+  Home,
+  LogOut,
+  X,
+} from "lucide-react";
+
 import { authClient } from "@/lib/auth-client";
+import useRole from "@/hooks/useRole";
 
-const menus = {
-  donor: [
-    { label: "Home", href: "/dashboard" },
-    { label: "Profile", href: "/dashboard/profile" },
-    { label: "My Donation Requests", href: "/dashboard/my-donation-requests" },
-    {
-      label: "Create Donation Request",
-      href: "/dashboard/create-donation-request",
-    },
-  ],
-  volunteer: [
-    { label: "Home", href: "/dashboard" },
-    { label: "Profile", href: "/dashboard/profile" },
-    {
-      label: "All Blood Donation Request",
-      href: "/dashboard/all-blood-donation-request",
-    },
-  ],
-  admin: [
-    { label: "Home", href: "/dashboard" },
-    { label: "Profile", href: "/dashboard/profile" },
-    { label: "All Users", href: "/dashboard/all-users" },
-    {
-      label: "All Blood Donation Request",
-      href: "/dashboard/all-blood-donation-request",
-    },
-  ],
-};
+interface DashboardSidebarProps {
+  isOpen: boolean;
+  isCollapsed: boolean;
+  onClose: () => void;
+}
 
-export default function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
+const DashboardSidebar = ({
+  isOpen,
+  isCollapsed,
+  onClose,
+}: DashboardSidebarProps) => {
   const pathname = usePathname();
-  const { user, role } = useRole();
+  const router = useRouter();
 
-  const items = menus[(role as keyof typeof menus) || "donor"];
+  const { role, isLoading, user } = useRole();
+
+  const commonMenus = [
+    { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { title: "My Profile", href: "/dashboard/profile", icon: UserRound },
+  ];
+
+  const donorMenus = [
+    { title: "My Donation Requests", href: "/dashboard/my-donation-requests", icon: ClipboardList },
+    { title: "Create Donation Request", href: "/dashboard/create-donation-request", icon: PlusCircle },
+  ];
+
+  const adminMenus = [
+    { title: "All Users", href: "/dashboard/all-users", icon: Users },
+    { title: "All Donation Requests", href: "/dashboard/all-blood-donation-request", icon: Droplet },
+  ];
+
+  const volunteerMenus = [
+    { title: "All Donation Requests", href: "/dashboard/all-blood-donation-request", icon: Droplet },
+  ];
+
+  const fundingMenu = {
+    title: "Funding",
+    href: "/dashboard/funding",
+    icon: Wallet,
+  };
+
+  const roleMenus =
+    role === "admin"
+      ? adminMenus
+      : role === "volunteer"
+        ? volunteerMenus
+        : role === "donor"
+          ? donorMenus
+          : [];
+
+  const menus = [...commonMenus, ...roleMenus, fundingMenu];
+
+  const handleLogout = async () => {
+    await authClient.signOut();
+    onClose();
+    router.push("/login");
+    router.refresh();
+  };
 
   return (
-    <aside className="flex h-full w-64 flex-col bg-white border-r">
-      <div className="p-4 border-b text-center">
-        <img
-          src={user?.avatar || "/avatar.png"}
-          alt="avatar"
-          className="mx-auto h-16 w-16 rounded-full object-cover"
+    <>
+      {isOpen && (
+        <button
+          onClick={onClose}
+          aria-label="Close sidebar overlay"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
         />
-        <h3 className="mt-2 font-semibold">{user?.name}</h3>
-        <span className="text-xs uppercase rounded bg-red-100 px-2 py-0.5 text-red-600">
-          {role}
-        </span>
-      </div>
+      )}
 
-      <nav className="flex-1 p-3 space-y-1">
-        {items.map((item) => (
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-white/10 bg-[#211B22] text-white transition-all duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        } ${isCollapsed ? "lg:w-20" : "lg:w-72"}`}
+      >
+        {/* Logo */}
+        <div
+          className={`flex h-20 shrink-0 items-center border-b border-white/10 ${
+            isCollapsed ? "justify-center px-2 lg:px-0" : "justify-between px-6"
+          }`}
+        >
           <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={`block rounded px-3 py-2 text-sm ${
-              pathname === item.href
-                ? "bg-red-600 text-white"
-                : "hover:bg-gray-100"
+            href="/"
+            onClick={onClose}
+            title={isCollapsed ? "RedPulse Home" : undefined}
+            className="flex items-center gap-3"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8B4B8] text-[#493747]">
+              <Droplet size={22} strokeWidth={2.3} />
+            </span>
+
+            <span className={`${isCollapsed ? "lg:hidden" : ""} flex flex-col`}>
+              <span className="text-xl font-extrabold tracking-tight text-white">
+                Red<span className="text-[#E8B4B8]">Pulse</span>.
+              </span>
+              <span className="text-[8px] font-semibold uppercase tracking-[2px] text-white/50">
+                Donate. Save. Repeat.
+              </span>
+            </span>
+          </Link>
+
+          <button
+            onClick={onClose}
+            className="rounded-lg p-2 text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* User Profile */}
+        <div
+          className={`mx-4 mt-5 rounded-xl border border-white/10 bg-white/5 p-3 ${
+            isCollapsed ? "lg:mx-2 lg:flex lg:justify-center" : "p-4"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <img
+              src={user?.image || "/avatar.png"}
+              alt="User avatar"
+              title={isCollapsed ? user?.name || "User" : undefined}
+              className="h-11 w-11 shrink-0 rounded-full border-2 border-[#E8B4B8] object-cover"
+            />
+
+            <div className={`${isCollapsed ? "lg:hidden" : ""} min-w-0`}>
+              <p className="truncate text-sm font-bold text-white">
+                {isLoading ? "Loading..." : user?.name || "User"}
+              </p>
+              <span className="mt-1 inline-block rounded-full bg-[#E8B4B8]/15 px-2 py-0.5 text-[10px] font-bold capitalize text-[#E8B4B8]">
+                {isLoading ? "..." : role || "Donor"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div
+          className={`flex-1 overflow-y-auto py-7 ${
+            isCollapsed ? "px-2 lg:px-2" : "px-4"
+          }`}
+        >
+          <p
+            className={`mb-4 px-3 text-[11px] font-bold uppercase tracking-[2px] text-white/40 ${
+              isCollapsed ? "lg:hidden" : ""
             }`}
           >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+            Main Menu
+          </p>
 
-      <div className="p-3 border-t space-y-1">
-        <Link
-          href="/"
-          className="block rounded px-3 py-2 text-sm hover:bg-gray-100"
+          <nav className="space-y-2">
+            {menus.map((item) => {
+              const Icon = item.icon;
+
+              const isActive =
+                pathname === item.href ||
+                (item.href !== "/dashboard" &&
+                  pathname.startsWith(`${item.href}/`));
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  title={isCollapsed ? item.title : undefined}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+                    isCollapsed ? "lg:justify-center lg:px-0" : ""
+                  } ${
+                    isActive
+                      ? "bg-[#E8B4B8] text-[#493747] shadow-md shadow-black/20"
+                      : "text-white/65 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={2} className="shrink-0" />
+                  <span className={isCollapsed ? "lg:hidden" : ""}>
+                    {item.title}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Actions */}
+        <div
+          className={`shrink-0 space-y-2 border-t border-white/10 p-4 ${
+            isCollapsed ? "lg:px-2" : ""
+          }`}
         >
-          Back to Website
-        </Link>
-        <Link
-          href="/funding"
-          className="block rounded px-3 py-2 text-sm hover:bg-gray-100"
-        >
-          Funding
-        </Link>
-        <button
-          onClick={() => authClient.signOut()}
-          className="w-full text-left rounded px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-        >
-          Logout
-        </button>
-      </div>
-    </aside>
+          <Link
+            href="/"
+            onClick={onClose}
+            title={isCollapsed ? "Back to Home" : undefined}
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/65 transition hover:bg-white/10 hover:text-white ${
+              isCollapsed ? "lg:justify-center lg:px-0" : ""
+            }`}
+          >
+            <Home size={19} className="shrink-0" />
+            <span className={isCollapsed ? "lg:hidden" : ""}>
+              Back to Home
+            </span>
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            title={isCollapsed ? "Logout" : undefined}
+            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-[#E8B4B8] transition hover:bg-[#E8B4B8]/10 ${
+              isCollapsed ? "lg:justify-center lg:px-0" : ""
+            }`}
+          >
+            <LogOut size={19} className="shrink-0" />
+            <span className={isCollapsed ? "lg:hidden" : ""}>
+              Logout
+            </span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
-}
+};
+
+export default DashboardSidebar;
