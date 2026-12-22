@@ -14,6 +14,7 @@ export default function useRole() {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/users/me?email=${email}`,
       );
+      if (!res.ok) throw new Error("Failed to fetch user");
       return res.json();
     },
   });
@@ -22,7 +23,7 @@ export default function useRole() {
     user: dbUser,
     role: dbUser?.role,
     status: dbUser?.status,
-    isLoading: isPending || isLoading,
+    isLoading: isPending || (!!email && isLoading),
     hasSession: !!session,
   };
 }
