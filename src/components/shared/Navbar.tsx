@@ -75,7 +75,7 @@ export default function Navbar() {
         return;
       }
 
-      setMenuOpen(false);
+      closeMenu();
       router.push("/");
       router.refresh();
     } catch (error) {
@@ -89,6 +89,8 @@ export default function Navbar() {
     if (href === "/") return pathname === "/";
     return !href.startsWith("/#") && pathname === href;
   };
+
+  const isDashboardActive = pathname.startsWith("/dashboard");
 
   const headerStyle = isTransparent
     ? isDark
@@ -125,7 +127,6 @@ export default function Navbar() {
     ? "border border-primary/25 bg-primary/10 text-primary transition-all duration-300 group-hover/logo:bg-primary/20"
     : "border border-[#991B1B]/20 bg-[#991B1B]/10 text-[#991B1B] transition-all duration-300 group-hover/logo:border-[#991B1B]/30 group-hover/logo:bg-[#FCE8E8] group-hover/logo:text-[#7F1D1D]";
 
-  // Faster theme toggle animation
   const toggleButtonStyle =
     "transition-transform duration-150 ease-out hover:rotate-12 active:scale-95";
 
@@ -175,7 +176,6 @@ export default function Navbar() {
             <span className="text-[21px] font-extrabold leading-none tracking-tight text-foreground transition-colors group-hover/logo:text-primary">
               Red<span className="text-primary">Pulse</span>.
             </span>
-
             <span className="mt-1.5 text-[8px] font-semibold uppercase tracking-[2.6px] text-muted-foreground">
               Donate. Save. Repeat.
             </span>
@@ -193,7 +193,6 @@ export default function Navbar() {
               }`}
             >
               {link.name}
-
               <span
                 className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
                   isActive(link.href) ? "w-full" : "w-0 group-hover:w-full"
@@ -201,6 +200,22 @@ export default function Navbar() {
               />
             </Link>
           ))}
+
+          {!isPending && isLoggedIn && (
+            <Link
+              href="/dashboard"
+              className={`group relative py-2 text-[15px] font-medium transition-colors ${
+                isDashboardActive ? "text-primary" : navTextStyle
+              }`}
+            >
+              Dashboard
+              <span
+                className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
+                  isDashboardActive ? "w-full" : "w-0 group-hover:w-full"
+                }`}
+              />
+            </Link>
+          )}
         </div>
 
         {/* Desktop Actions */}
@@ -222,7 +237,6 @@ export default function Navbar() {
               <>
                 <div className="flex items-center gap-3">
                   {profileAvatar}
-
                   <div className="flex flex-col">
                     <span className="text-[11px] text-muted-foreground">
                       Welcome,
@@ -232,7 +246,6 @@ export default function Navbar() {
                     </span>
                   </div>
                 </div>
-
                 {logoutButton}
               </>
             ) : (
@@ -244,7 +257,6 @@ export default function Navbar() {
                   <LogIn size={18} />
                   Login
                 </Link>
-
                 <Link
                   href="/register"
                   className={`rounded-full px-6 py-3 text-sm font-semibold shadow-lg shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${joinButtonStyle}`}
@@ -292,7 +304,6 @@ export default function Navbar() {
           {!isPending && isLoggedIn && (
             <div className="mb-3 flex items-center gap-3 rounded-xl border border-border bg-accent/40 p-3">
               {profileAvatar}
-
               <div className="min-w-0">
                 <span className="text-xs text-muted-foreground">Welcome,</span>
                 <p className="truncate text-sm font-bold text-foreground">
@@ -316,6 +327,20 @@ export default function Navbar() {
               {link.name}
             </Link>
           ))}
+
+          {!isPending && isLoggedIn && (
+            <Link
+              href="/dashboard"
+              onClick={closeMenu}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                isDashboardActive
+                  ? "bg-accent text-accent-foreground"
+                  : "text-foreground hover:bg-accent hover:text-accent-foreground"
+              }`}
+            >
+              Dashboard
+            </Link>
+          )}
 
           {!isPending && (
             <div
@@ -346,7 +371,6 @@ export default function Navbar() {
                     <LogIn size={16} />
                     Login
                   </Link>
-
                   <Link
                     href="/register"
                     onClick={closeMenu}
