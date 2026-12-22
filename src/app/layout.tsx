@@ -7,7 +7,7 @@ import ThemeProvider from "@/components/providers/ThemeProvider";
 import ToasterProvider from "@/components/providers/ToasterProvider";
 import BackToTop from "@/components/shared/BackToTop";
 import Providers from "./providers";
-import Footer from "@/components/shared/Footer";
+import ConditionalFooter from "@/components/shared/ConditionalFooter";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -32,9 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider>
             <ConditionalNavbar />
             {children}
+            <ConditionalFooter />
             <ToasterProvider />
             <BackToTop />
-            <Footer />
           </ThemeProvider>
         </Providers>
       </body>
