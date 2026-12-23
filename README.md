@@ -1,41 +1,108 @@
-# RedPulse – Blood Donation Application
+# 🩸 RedPulse — Blood Donation Platform
 
-**Every Drop Matters.** RedPulse is a full-stack blood donation platform built with Next.js (App Router), TypeScript, Tailwind CSS, Better Auth, TanStack Query, Framer Motion, Recharts, SSLCommerz, and Google Gemini AI.
+**Every Drop Matters. Save Lives Together.**
 
-## Live URLs
-- **Live Client URL:** https://red-pulse-tau.vercel.app
-- **Backend API URL:** https://red-pulse-server-opal.vercel.app
-- **Client GitHub:** https://github.com/rifaa-tamanna/red-pulse
-- **Server GitHub:** https://github.com/rifaa-tamanna/red-pulse-server
+RedPulse is a full-stack blood donation platform that connects voluntary blood donors with people who need blood across Bangladesh. It makes finding donors, managing donation requests, and supporting blood donation initiatives easier.
 
-## Purpose
-RedPulse connects voluntary blood donors with patients and hospitals across all 64 districts of Bangladesh, offering role-based dashboards (`admin`, `donor`, `volunteer`), real-time donation request workflows, community funding via SSLCommerz, and an AI-powered blood donation assistant.
+## 🌐 Live Links
 
-## Key Features
-- **Public Home:** Hero banner with background video & quick donor search, How It Works, Blood Donation Process, Contact Us form (persisted to MongoDB), and Footer with new X logo.
-- **Public Donation Requests (`/donation-requests`):** Paginated, filterable list of pending donation requests.
-- **Search Donors (`/search`) + PDF Export:** Blood group, district, and upazila search (hidden by default until searched) with client-side PDF export (`jspdf` + `jspdf-autotable`).
-- **Private Details (`/donation-requests/[id]`):** Complete request info and Donate modal (`pending` → `inprogress`).
-- **Funding (`/funding`):** SSLCommerz payment initiation and tabular ledger of all successful contributions.
-- **Role-Based Dashboards (`/dashboard`):**
-  - **Donor:** Welcome overview, max 3 recent requests (hidden if none), My Donation Requests (filter + pagination), Create/Edit/Delete requests, and Profile editing (email locked).
-  - **Admin:** Statistics cards (Total Donors, Total Funding, Total Requests), Daily/Weekly/Monthly Recharts trends, All Users management (Block/Unblock, Make Volunteer, Make Admin), and full request management.
-  - **Volunteer:** Dashboard overview with Total Funding & charts, plus All Blood Requests (filter + status update only).
-- **AI Blood Donation Chatbot:** Floating Gemini-powered assistant for eligibility, preparation, process, and aftercare guidance with medical advice disclaimers.
-- **Dark & Light Theme:** Persistent theme toggle via `next-themes`.
+- **Frontend:** https://red-pulse-tau.vercel.app/
+- **Backend API:** https://red-pulse-server-opal.vercel.app/
 
-## NPM Packages Used
-- `next`, `react`, `react-dom`, `typescript`
-- `tailwindcss`, `tw-animate-css`, `class-variance-authority`, `shadcn`, `@base-ui/react`
-- `better-auth`, `@better-auth/mongo-adapter`, `mongodb`
-- `@tanstack/react-query`, `next-themes`, `framer-motion`, `sonner`
-- `lucide-react`, `react-icons`, `recharts`, `jspdf`, `jspdf-autotable`
+## 📂 Repositories
 
-## Scripts
+- **Frontend:** https://github.com/rifaa-tamanna/red-pulse
+- **Backend:** https://github.com/rifaa-tamanna/red-pulse-server
+
+## ✨ Key Features
+
+- Search blood donors by blood group, district, and upazila.
+- Create, view, and manage blood donation requests.
+- Donors can respond to donation requests.
+- Track donation request status: Pending, In Progress, Done, and Canceled.
+- Role-based dashboards for Donors, Volunteers, and Administrators.
+- User profile management and avatar upload.
+- Admin dashboard with user and donation request management.
+- Funding and payment functionality.
+- Responsive design for desktop, tablet, and mobile.
+- Dark and Light theme support.
+- About, Contact, and FAQ pages.
+
+## 🛠️ Technology Stack
+
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Better Auth
+- TanStack Query
+- Framer Motion
+- Recharts
+- Lucide React
+
+### Backend
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB Native Driver
+- Better Auth
+- Zod
+
+### Services
+- MongoDB Atlas
+- ImageBB
+- SSLCommerz
+- Vercel
+
+## 👥 User Roles
+
+| Role | Responsibilities |
+|---|---|
+| Donor | Search donors, respond to donation requests, manage personal requests and profile |
+| Volunteer | Manage donation requests and monitor platform activities |
+| Admin | Manage users, roles, donation requests, and dashboard statistics |
+
+## 🚀 Run Locally
+
+### 1. Clone the frontend
+
 ```bash
+git clone https://github.com/rifaa-tamanna/red-pulse.git
+cd red-pulse
 npm install
-npm run dev   # Start development server
-npm run lint  # Run ESLint
-npm run build # Build production bundle
-npm start     # Start production server
 ```
+
+### 2. Configure environment variables
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+```
+
+Add other required environment variables for the integrations you use.
+
+### 3. Start the frontend
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000
+
+### 4. Clone and run the backend
+
+```bash
+git clone https://github.com/rifaa-tamanna/red-pulse-server.git
+cd red-pulse-server
+npm install
+npm run dev
+```
+
+Configure the backend `.env` file with your own MongoDB and service credentials before running it.
+
+---
+
+**RedPulse — Connecting Donors, Saving Lives. ❤️**
