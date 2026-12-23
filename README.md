@@ -3,8 +3,10 @@
 **Every Drop Matters.** RedPulse is a full-stack blood donation platform built with Next.js (App Router), TypeScript, Tailwind CSS, Better Auth, TanStack Query, Framer Motion, Recharts, SSLCommerz, and Google Gemini AI.
 
 ## Live URLs
-- **Live Client URL:** `https://your-client-url.example.com`
-- **Backend API URL:** `https://your-server-url.example.com`
+- **Live Client URL:** https://red-pulse-tau.vercel.app
+- **Backend API URL:** https://red-pulse-server-opal.vercel.app
+- **Client GitHub:** https://github.com/rifaa-tamanna/red-pulse
+- **Server GitHub:** https://github.com/rifaa-tamanna/red-pulse-server
 
 ## Purpose
 RedPulse connects voluntary blood donors with patients and hospitals across all 64 districts of Bangladesh, offering role-based dashboards (`admin`, `donor`, `volunteer`), real-time donation request workflows, community funding via SSLCommerz, and an AI-powered blood donation assistant.
