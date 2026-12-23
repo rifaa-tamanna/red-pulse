@@ -6,6 +6,7 @@ import ConditionalNavbar from "@/components/shared/ConditionalNavbar";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import ToasterProvider from "@/components/providers/ToasterProvider";
 import BackToTop from "@/components/shared/BackToTop";
+import ChatbotWidget from "@/components/shared/ChatbotWidget";
 import Providers from "./providers";
 import ConditionalFooter from "@/components/shared/ConditionalFooter";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
             <ConditionalFooter />
             <ToasterProvider />
+            <ChatbotWidget />
             <BackToTop />
           </ThemeProvider>
         </Providers>

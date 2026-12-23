@@ -34,7 +34,7 @@ interface DonationResult {
   recipientDistrict: string;
   recipientUpazila: string;
   bloodGroup: string;
-  donationStatus: string;
+  status: string;
 }
 
 interface SearchResponse {
@@ -78,7 +78,7 @@ const DashboardHeader = ({
         setIsSearching(true);
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/dashboard/search?q=${encodeURIComponent(searchText)}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/v1/dashboard/search?q=${encodeURIComponent(searchText)}`,
           {
             credentials: "include",
           }
@@ -261,7 +261,7 @@ const DashboardHeader = ({
                       </div>
 
                       <span className="text-xs capitalize text-muted-foreground">
-                        {request.donationStatus}
+                        {request.status}
                       </span>
                     </button>
                   ))}

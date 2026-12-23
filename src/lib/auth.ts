@@ -2,10 +2,10 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const mongoUri =
-  process.env.MONGODB_URI ||
-  process.env.DATABASE_URL ||
-  "mongodb://localhost:27017";
+const mongoUri = process.env.MONGODB_URI || process.env.DATABASE_URL;
+if (!mongoUri) {
+  throw new Error("MONGODB_URI environment variable is not configured.");
+}
 
 const client = new MongoClient(mongoUri, {
   serverSelectionTimeoutMS: 5000,
@@ -38,7 +38,18 @@ const BLOOD_GROUPS = [
   "O-",
 ];
 
+const trustedOrigins = Array.from(
+  new Set(
+    [process.env.BETTER_AUTH_URL, process.env.NEXT_PUBLIC_APP_URL]
+      .flatMap((origin) => (origin ? origin.split(",") : []))
+      .map((origin) => origin.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+  ),
+);
+
 export const auth = betterAuth({
+  trustedOrigins,
+
   // Email and Password Authentication
   emailAndPassword: {
     enabled: true,

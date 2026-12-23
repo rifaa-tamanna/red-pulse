@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { authClient } from "@/lib/auth-client";
+import { authClient, getAuthHeaders } from "@/lib/auth-client";
 
 export default function useRole() {
   const { data: session, isPending } = authClient.useSession();
@@ -24,6 +24,7 @@ export default function useRole() {
         {
           method: "GET",
           credentials: "include",
+          headers: getAuthHeaders(),
         },
       );
 

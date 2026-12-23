@@ -15,7 +15,9 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { authClient } from "@/lib/auth-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { authClient, setStoredAuthToken } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -28,6 +30,7 @@ const navLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -71,15 +74,20 @@ export default function Navbar() {
       const result = await authClient.signOut();
 
       if (result.error) {
-        console.error("Logout failed:", result.error);
+        toast.error(result.error.message || "Logout failed. Please try again.");
         return;
       }
 
+      setStoredAuthToken(null);
+      queryClient.clear();
       closeMenu();
+      toast.success("Logged out successfully");
       router.push("/");
       router.refresh();
     } catch (error) {
-      console.error("Logout failed:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Logout failed. Please try again.",
+      );
     } finally {
       setLoggingOut(false);
     }
@@ -202,19 +210,34 @@ export default function Navbar() {
           ))}
 
           {!isPending && isLoggedIn && (
-            <Link
-              href="/dashboard"
-              className={`group relative py-2 text-[15px] font-medium transition-colors ${
-                isDashboardActive ? "text-primary" : navTextStyle
-              }`}
-            >
-              Dashboard
-              <span
-                className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
-                  isDashboardActive ? "w-full" : "w-0 group-hover:w-full"
+            <>
+              <Link
+                href="/funding"
+                className={`group relative py-2 text-[15px] font-medium transition-colors ${
+                  isActive("/funding") ? "text-primary" : navTextStyle
                 }`}
-              />
-            </Link>
+              >
+                Funding
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
+                    isActive("/funding") ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+              <Link
+                href="/dashboard"
+                className={`group relative py-2 text-[15px] font-medium transition-colors ${
+                  isDashboardActive ? "text-primary" : navTextStyle
+                }`}
+              >
+                Dashboard
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
+                    isDashboardActive ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+            </>
           )}
         </div>
 
@@ -329,17 +352,30 @@ export default function Navbar() {
           ))}
 
           {!isPending && isLoggedIn && (
-            <Link
-              href="/dashboard"
-              onClick={closeMenu}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                isDashboardActive
-                  ? "bg-accent text-accent-foreground"
-                  : "text-foreground hover:bg-accent hover:text-accent-foreground"
-              }`}
-            >
-              Dashboard
-            </Link>
+            <>
+              <Link
+                href="/funding"
+                onClick={closeMenu}
+                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                  isActive("/funding")
+                    ? "bg-accent text-accent-foreground"
+                    : "text-foreground hover:bg-accent hover:text-accent-foreground"
+                }`}
+              >
+                Funding
+              </Link>
+              <Link
+                href="/dashboard"
+                onClick={closeMenu}
+                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                  isDashboardActive
+                    ? "bg-accent text-accent-foreground"
+                    : "text-foreground hover:bg-accent hover:text-accent-foreground"
+                }`}
+              >
+                Dashboard
+              </Link>
+            </>
           )}
 
           {!isPending && (

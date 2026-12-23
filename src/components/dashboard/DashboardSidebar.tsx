@@ -15,7 +15,9 @@ import {
   X,
 } from "lucide-react";
 
-import { authClient } from "@/lib/auth-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { authClient, setStoredAuthToken } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 
 interface DashboardSidebarProps {
@@ -31,6 +33,7 @@ const DashboardSidebar = ({
 }: DashboardSidebarProps) => {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { role, isLoading, user } = useRole();
 
@@ -55,7 +58,7 @@ const DashboardSidebar = ({
 
   const fundingMenu = {
     title: "Funding",
-    href: "/dashboard/funding",
+    href: "/funding",
     icon: Wallet,
   };
 
@@ -71,10 +74,23 @@ const DashboardSidebar = ({
   const menus = [...commonMenus, ...roleMenus, fundingMenu];
 
   const handleLogout = async () => {
-    await authClient.signOut();
-    onClose();
-    router.push("/login");
-    router.refresh();
+    try {
+      const result = await authClient.signOut();
+      if (result.error) {
+        toast.error(result.error.message || "Logout failed. Please try again.");
+        return;
+      }
+      setStoredAuthToken(null);
+      queryClient.clear();
+      onClose();
+      toast.success("Logged out successfully");
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Logout failed. Please try again.",
+      );
+    }
   };
 
   return (
