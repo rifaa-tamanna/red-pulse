@@ -340,27 +340,6 @@ export default function BloodDonationProcess() {
             );
           })}
         </div>
-
-        {/* Bottom Note */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mt-12 flex items-start gap-3 border-t pt-6 md:mt-14"
-          style={{ borderColor: `${colors.border}55` }}
-        >
-          <Heart
-            size={20}
-            className="mt-0.5 shrink-0"
-            style={{ color: colors.accent }}
-          />
-
-          <p className="text-sm leading-7" style={{ color: colors.muted }}>
-            Your safety matters. Always follow the guidance of qualified
-            healthcare professionals throughout the donation process.
-          </p>
-        </motion.div>
       </div>
     </section>
   );

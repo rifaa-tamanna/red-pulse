@@ -25,8 +25,8 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "Find Donor", href: "/search" },
   { name: "Request Blood", href: "/donation-requests" },
-  { name: "About", href: "/#about" },
-  { name: "Contact", href: "/#contact" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
@@ -213,15 +213,13 @@ export default function Navbar() {
             <Link
               key={link.name}
               href={link.href}
-              className={`group relative py-2 text-[15px] font-medium transition-colors duration-200 ${
-                isActive(link.href) ? "text-primary" : navTextStyle
-              }`}
+              className={`group relative py-2 text-[15px] font-medium transition-colors duration-200 ${isActive(link.href) ? "text-primary" : navTextStyle
+                }`}
             >
               {link.name}
               <span
-                className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
-                  isActive(link.href) ? "w-full" : "w-0 group-hover:w-full"
-                }`}
+                className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${isActive(link.href) ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
               />
             </Link>
           ))}
@@ -230,28 +228,24 @@ export default function Navbar() {
             <>
               <Link
                 href="/funding"
-                className={`group relative py-2 text-[15px] font-medium transition-colors ${
-                  isActive("/funding") ? "text-primary" : navTextStyle
-                }`}
+                className={`group relative py-2 text-[15px] font-medium transition-colors ${isActive("/funding") ? "text-primary" : navTextStyle
+                  }`}
               >
                 Funding
                 <span
-                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
-                    isActive("/funding") ? "w-full" : "w-0 group-hover:w-full"
-                  }`}
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${isActive("/funding") ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
                 />
               </Link>
               <Link
                 href="/dashboard"
-                className={`group relative py-2 text-[15px] font-medium transition-colors ${
-                  isDashboardActive ? "text-primary" : navTextStyle
-                }`}
+                className={`group relative py-2 text-[15px] font-medium transition-colors ${isDashboardActive ? "text-primary" : navTextStyle
+                  }`}
               >
                 Dashboard
                 <span
-                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${
-                    isDashboardActive ? "w-full" : "w-0 group-hover:w-full"
-                  }`}
+                  className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${isDashboardActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
                 />
               </Link>
             </>
@@ -288,9 +282,8 @@ export default function Navbar() {
                   </span>
                   <ChevronDown
                     size={16}
-                    className={`text-muted-foreground transition-transform ${
-                      avatarMenuOpen ? "rotate-180" : ""
-                    }`}
+                    className={`text-muted-foreground transition-transform ${avatarMenuOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -384,11 +377,10 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
-        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${
-          menuOpen
+        className={`overflow-hidden border-t border-border bg-background/95 backdrop-blur-xl transition-all duration-300 lg:hidden ${menuOpen
             ? "max-h-[600px] opacity-100"
             : "max-h-0 border-transparent opacity-0"
-        }`}
+          }`}
       >
         <div className="mx-auto max-w-7xl space-y-2 px-5 py-5">
           {!isPending && isLoggedIn && (
@@ -408,11 +400,10 @@ export default function Navbar() {
               key={link.name}
               href={link.href}
               onClick={closeMenu}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                isActive(link.href)
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition-colors ${isActive(link.href)
                   ? "bg-accent text-accent-foreground"
                   : "text-foreground hover:bg-accent hover:text-accent-foreground"
-              }`}
+                }`}
             >
               {link.name}
             </Link>
@@ -423,22 +414,20 @@ export default function Navbar() {
               <Link
                 href="/funding"
                 onClick={closeMenu}
-                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                  isActive("/funding")
+                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isActive("/funding")
                     ? "bg-accent text-accent-foreground"
                     : "text-foreground hover:bg-accent hover:text-accent-foreground"
-                }`}
+                  }`}
               >
                 Funding
               </Link>
               <Link
                 href="/dashboard"
                 onClick={closeMenu}
-                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
-                  isDashboardActive
+                className={`flex items-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isDashboardActive
                     ? "bg-accent text-accent-foreground"
                     : "text-foreground hover:bg-accent hover:text-accent-foreground"
-                }`}
+                  }`}
               >
                 Dashboard
               </Link>
@@ -447,9 +436,8 @@ export default function Navbar() {
 
           {!isPending && (
             <div
-              className={`grid gap-3 pt-3 ${
-                isLoggedIn ? "grid-cols-1" : "grid-cols-2"
-              }`}
+              className={`grid gap-3 pt-3 ${isLoggedIn ? "grid-cols-1" : "grid-cols-2"
+                }`}
             >
               {isLoggedIn ? (
                 <button
@@ -465,11 +453,10 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     onClick={closeMenu}
-                    className={`flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold transition-all duration-300 ${
-                      isDark
+                    className={`flex items-center justify-center gap-2 rounded-full border border-border px-4 py-3 text-sm font-semibold transition-all duration-300 ${isDark
                         ? "text-foreground hover:border-primary hover:text-primary"
                         : "text-[#493747] hover:border-[#991B1B]/30 hover:bg-[#FCE8E8] hover:text-[#991B1B]"
-                    }`}
+                      }`}
                   >
                     <LogIn size={16} />
                     Login
