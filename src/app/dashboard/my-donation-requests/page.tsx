@@ -10,6 +10,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import DonationRequestsTable, {
   type DonationRequestItem,
 } from "@/components/dashboard/DonationRequestsTable";
@@ -34,7 +35,7 @@ export default function MyDonationRequestsPage() {
       });
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/donation-requests/my-requests?${params.toString()}`,
-        { credentials: "include" },
+        { credentials: "include", headers: getAuthHeaders() },
       );
       const result = await res.json();
       if (!res.ok || !result.success) {

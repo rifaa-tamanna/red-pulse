@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 import { BLOOD_GROUPS } from "@/lib/auth-validation";
@@ -99,6 +100,7 @@ export default function CreateDonationRequestPage() {
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...getAuthHeaders(),
           },
           body: JSON.stringify(formData),
         },

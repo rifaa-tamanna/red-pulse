@@ -9,6 +9,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 import DonationRequestsTable, {
@@ -51,7 +52,7 @@ function AllBloodRequestsInner() {
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/donation-requests?${params.toString()}`,
-        { credentials: "include" },
+        { credentials: "include", headers: getAuthHeaders() },
       );
       const result = await res.json();
       if (!res.ok || !result.success) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, LoaderCircle, Save } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 import { BLOOD_GROUPS } from "@/lib/auth-validation";
@@ -46,7 +47,7 @@ export default function EditDonationRequestPage() {
 
     fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/donation-requests/${params.id}`,
-      { credentials: "include" },
+      { credentials: "include", headers: getAuthHeaders() },
     )
       .then((res) => res.json())
       .then((result) => {
@@ -95,7 +96,7 @@ export default function EditDonationRequestPage() {
         {
           method: "PATCH",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
           body: JSON.stringify(formData),
         },
       );

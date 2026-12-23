@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 import DonationRequestsTable, {
@@ -40,7 +41,7 @@ export default function DashboardPage() {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/donation-requests/my-requests?page=1&limit=3`,
-        { credentials: "include" },
+        { credentials: "include", headers: getAuthHeaders() },
       );
       const result = await res.json();
       if (!res.ok || !result.success) {
@@ -67,7 +68,7 @@ export default function DashboardPage() {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/statistics/dashboard`,
-        { credentials: "include" },
+        { credentials: "include", headers: getAuthHeaders() },
       );
       const result = await res.json();
       if (!res.ok || !result.success) {

@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 
@@ -62,7 +63,7 @@ function AllUsersInner() {
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/v1/users?${params.toString()}`,
-        { credentials: "include" },
+        { credentials: "include", headers: getAuthHeaders() },
       );
       const result = await res.json();
       if (!res.ok || !result.success) {
@@ -93,7 +94,7 @@ function AllUsersInner() {
         {
           method: "PATCH",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
           body: JSON.stringify({ status }),
         },
       );
@@ -124,7 +125,7 @@ function AllUsersInner() {
         {
           method: "PATCH",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
           body: JSON.stringify({ role: nextRole }),
         },
       );
