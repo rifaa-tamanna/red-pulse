@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getAuthHeaders } from "@/lib/auth-client";
 import ConfirmModal from "@/components/shared/ConfirmModal";
 import { useIsDark } from "@/hooks/useIsDark";
 
@@ -56,7 +57,7 @@ export default function DonationRequestsTable({
         {
           method: "PATCH",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...getAuthHeaders() },
           body: JSON.stringify({ status }),
         },
       );
@@ -84,6 +85,7 @@ export default function DonationRequestsTable({
         {
           method: "DELETE",
           credentials: "include",
+          headers: getAuthHeaders(),
         },
       );
       const result = await res.json();

@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import { authClient, getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 import { useIsDark } from "@/hooks/useIsDark";
 
@@ -69,7 +69,7 @@ export default function DonationRequestDetailsPage() {
 
     fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/donation-requests/${params.id}`,
-      { credentials: "include" },
+      { credentials: "include", headers: getAuthHeaders() },
     )
       .then((res) => res.json())
       .then((result) => {
@@ -108,6 +108,7 @@ export default function DonationRequestDetailsPage() {
         {
           method: "POST",
           credentials: "include",
+          headers: getAuthHeaders(),
         },
       );
       const result = await res.json();

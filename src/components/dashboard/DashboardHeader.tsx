@@ -14,6 +14,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
+import { getAuthHeaders } from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 
 interface DashboardHeaderProps {
@@ -81,6 +82,7 @@ const DashboardHeader = ({
           `${process.env.NEXT_PUBLIC_API_URL}/api/v1/dashboard/search?q=${encodeURIComponent(searchText)}`,
           {
             credentials: "include",
+            headers: getAuthHeaders(),
           }
         );
 
