@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
@@ -13,6 +13,8 @@ import {
   LogOut,
   Droplet,
   UserRound,
+  LayoutDashboard,
+  ChevronDown,
 } from "lucide-react";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -34,9 +36,11 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const avatarMenuRef = useRef<HTMLDivElement>(null);
 
   const { data: session, isPending } = authClient.useSession();
 
@@ -47,10 +51,23 @@ export default function Navbar() {
       setScrolled(window.scrollY > 20);
     };
 
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        avatarMenuRef.current &&
+        !avatarMenuRef.current.contains(event.target as Node)
+      ) {
+        setAvatarMenuOpen(false);
+      }
+    };
+
     handleScroll();
     window.addEventListener("scroll", handleScroll);
+    document.addEventListener("mousedown", handleClickOutside);
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
   const isDark = !mounted || theme === "dark";
@@ -257,20 +274,70 @@ export default function Navbar() {
 
           {!isPending &&
             (isLoggedIn ? (
-              <>
-                <div className="flex items-center gap-3">
+              <div ref={avatarMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAvatarMenuOpen((prev) => !prev)}
+                  aria-label="Open user menu"
+                  aria-expanded={avatarMenuOpen}
+                  className="flex items-center gap-2.5 rounded-full border border-border bg-card/80 p-1 pr-3 transition-all hover:border-primary/50"
+                >
                   {profileAvatar}
-                  <div className="flex flex-col">
-                    <span className="text-[11px] text-muted-foreground">
-                      Welcome,
-                    </span>
-                    <span className="max-w-[130px] truncate text-sm font-bold text-foreground">
-                      {userName}
-                    </span>
+                  <span className="max-w-[120px] truncate text-sm font-bold text-foreground">
+                    {userName}
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={`text-muted-foreground transition-transform ${
+                      avatarMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {avatarMenuOpen && (
+                  <div className="absolute right-0 top-14 z-50 w-56 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl">
+                    <div className="border-b border-border px-3 py-2.5">
+                      <p className="truncate text-sm font-bold text-foreground">
+                        {userName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {session?.user?.email}
+                      </p>
+                    </div>
+
+                    <div className="mt-1.5 space-y-1">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setAvatarMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
+                      >
+                        <LayoutDashboard size={16} className="text-primary" />
+                        Dashboard
+                      </Link>
+                      <Link
+                        href="/dashboard/profile"
+                        onClick={() => setAvatarMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
+                      >
+                        <UserRound size={16} className="text-muted-foreground" />
+                        My Profile
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAvatarMenuOpen(false);
+                          void handleLogout();
+                        }}
+                        disabled={loggingOut}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-destructive transition hover:bg-destructive/10 disabled:opacity-60"
+                      >
+                        <LogOut size={16} />
+                        {loggingOut ? "Logging out..." : "Logout"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-                {logoutButton}
-              </>
+                )}
+              </div>
             ) : (
               <>
                 <Link
