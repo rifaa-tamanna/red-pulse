@@ -18,7 +18,12 @@ import {
 } from "lucide-react";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { authClient, setStoredAuthToken } from "@/lib/auth-client";
+import {
+  authClient,
+  setStoredAuthToken,
+  syncAuthSession,
+} from "@/lib/auth-client";
+import useRole from "@/hooks/useRole";
 import { toast } from "sonner";
 
 const navLinks = [
@@ -43,6 +48,7 @@ export default function Navbar() {
   const avatarMenuRef = useRef<HTMLDivElement>(null);
 
   const { data: session, isPending } = authClient.useSession();
+  const { user: dbUser } = useRole();
 
   useEffect(() => {
     setMounted(true);
@@ -74,9 +80,10 @@ export default function Navbar() {
   const isHome = pathname === "/";
   const isTransparent = isHome && !scrolled;
 
-  const isLoggedIn = !!session?.user;
-  const userName = session?.user?.name || "Donor";
-  const userImage = session?.user?.image;
+  const isLoggedIn = Boolean(session?.user || dbUser);
+  const userName = dbUser?.name || session?.user?.name || "Donor";
+  const userImage = dbUser?.image || session?.user?.image;
+  const userEmail = dbUser?.email || session?.user?.email;
 
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");
@@ -97,6 +104,7 @@ export default function Navbar() {
 
       setStoredAuthToken(null);
       queryClient.clear();
+      await syncAuthSession();
       closeMenu();
       toast.success("Logged out successfully");
       router.push("/");
@@ -167,17 +175,6 @@ export default function Navbar() {
         <UserRound size={20} />
       )}
     </div>
-  );
-
-  const logoutButton = (
-    <button
-      onClick={handleLogout}
-      disabled={loggingOut}
-      className={`flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 ${logoutButtonStyle}`}
-    >
-      <LogOut size={17} />
-      {loggingOut ? "Logging out..." : "Logout"}
-    </button>
   );
 
   return (
@@ -294,7 +291,7 @@ export default function Navbar() {
                         {userName}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {session?.user?.email}
+                        {userEmail}
                       </p>
                     </div>
 

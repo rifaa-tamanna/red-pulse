@@ -17,7 +17,11 @@ import {
 
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { authClient, setStoredAuthToken } from "@/lib/auth-client";
+import {
+  authClient,
+  setStoredAuthToken,
+  syncAuthSession,
+} from "@/lib/auth-client";
 import useRole from "@/hooks/useRole";
 
 interface DashboardSidebarProps {
@@ -82,6 +86,7 @@ const DashboardSidebar = ({
       }
       setStoredAuthToken(null);
       queryClient.clear();
+      await syncAuthSession();
       onClose();
       toast.success("Logged out successfully");
       router.push("/login");

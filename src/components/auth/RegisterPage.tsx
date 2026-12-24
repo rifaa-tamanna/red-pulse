@@ -19,7 +19,11 @@ import {
   Camera,
 } from "lucide-react";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import {
+  authClient,
+  setStoredAuthToken,
+  syncAuthSession,
+} from "@/lib/auth-client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -179,7 +183,11 @@ export default function RegisterPage() {
         return;
       }
 
-      console.log("Registration Successful:", data);
+      if (data && "token" in data && typeof data.token === "string") {
+        setStoredAuthToken(data.token);
+      }
+
+      await syncAuthSession();
 
       toast.success("Account created! Welcome to RedPulse.", {
         icon: <CircleCheck size={18} className="text-primary" />,

@@ -15,7 +15,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import {
+  authClient,
+  setStoredAuthToken,
+  syncAuthSession,
+} from "@/lib/auth-client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -121,7 +125,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email: email.trim().toLowerCase(),
         password,
         rememberMe: remember,
@@ -133,6 +137,12 @@ export default function LoginPage() {
         });
         return;
       }
+
+      if (data && "token" in data && typeof data.token === "string") {
+        setStoredAuthToken(data.token);
+      }
+
+      await syncAuthSession();
 
       if (remember) {
         window.localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim());

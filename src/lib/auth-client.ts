@@ -26,12 +26,14 @@ export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, ""),
   fetchOptions: {
     credentials: "include",
-    auth: {
-      type: "Bearer",
-      token: () => getStoredAuthToken() || undefined,
+    onRequest: (context) => {
+      const token = getStoredAuthToken();
+      if (token) {
+        context.headers.set("Authorization", `Bearer ${token}`);
+      }
     },
-    onSuccess: (ctx) => {
-      const token = ctx.response.headers.get("set-auth-token");
+    onSuccess: (context) => {
+      const token = context.response.headers.get("set-auth-token");
       if (token) {
         setStoredAuthToken(token);
       }
@@ -39,5 +41,10 @@ export const authClient = createAuthClient({
   },
   plugins: [jwtClient()],
 });
+
+export const syncAuthSession = async () => {
+  authClient.$store.notify("$sessionSignal");
+  await authClient.getSession();
+};
 
 export const { signIn, signUp, useSession, signOut } = authClient;
